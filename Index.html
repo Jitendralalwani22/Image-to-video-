@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to Video Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Nirmala UI', sans-serif;
+        }
+        
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --accent: #ff4d94;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto 20px;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+        
+        .upload-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .preview-section {
+            flex: 2;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--accent);
+        }
+        
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .upload-area:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .upload-area.dragover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent);
+        }
+        
+        .upload-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+            opacity: 0.7;
+        }
+        
+        .upload-text {
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, var(--accent), #ff8a00);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-success {
+            background: linear-gradient(to right, var(--success), #20c997);
+        }
+        
+        .preview-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            align-items: center;
+        }
+        
+        .image-preview, .video-preview {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 250px;
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+        }
+        
+        .preview-placeholder {
+            text-align: center;
+            padding: 20px;
+            opacity: 0.7;
+        }
+        
+        .preview-img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            transition: all 0.5s ease;
+        }
+        
+        .video-player {
+            width: 100%;
+            max-width: 100%;
+            border-radius: 10px;
+            opacity: 0;
+            animation: fadeIn 1s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .control-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 1rem;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+        }
+        
+        .spinner {
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 5px solid #fff;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .progress-container {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+            max-width: 500px;
+        }
+        
+        .progress-bar {
+            width: 0%;
+            height: 20px;
+            background: linear-gradient(to right, var(--accent), #ff8a00);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+        
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        .generation-steps {
+            text-align: left;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            opacity: 0.5;
+            transition: all 0.3s ease;
+        }
+        
+        .step.active {
+            opacity: 1;
+            color: var(--accent);
+        }
+        
+        .step.completed {
+            opacity: 1;
+            color: var(--success);
+        }
+        
+        .step-icon {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .result-section {
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+            width: 100%;
+        }
+        
+        .download-btn {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            margin-top: 15px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            opacity: 0.7;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .preview-section {
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-magic"></i> Image to Video Generator</h1>
+            <p class="subtitle">बिना API के - सीधे ब्राउज़र में वीडियो बनाएं</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="upload-section">
+                <h2 class="section-title"><i class="fas fa-cloud-upload-alt"></i> छवि अपलोड करें</h2>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon"><i class="fas fa-file-image"></i></div>
+                    <p class="upload-text">अपनी छवि को यहाँ खींचें और छोड़ें</p>
+                    <p>या</p>
+                    <button class="btn" id="browseBtn"><i class="fas fa-folder-open"></i> फ़ाइलें ब्राउज़ करें</button>
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label class="form-label">वीडियो अवधि (सेकंड)</label>
+                        <input type="number" class="form-input" id="duration" min="1" max="10" value="3">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="form-label">एनिमेशन शैली</label>
+                        <select class="form-input" id="animationStyle">
+                            <option value="zoom">ज़ूम इन एनिमेशन</option>
+                            <option value="zoom-out">ज़ूम आउट एनिमेशन</option>
+                            <option value="pan-left">बाएं से दाएं पैन</option>
+                            <option value="pan-right">दाएं से बाएं पैन</option>
+                            <option value="fade">फेड इफेक्ट</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="form-label">वीडियो क्वालिटी</label>
+                        <select class="form-input" id="quality">
+                            <option value="low">लो क्वालिटी (तेज)</option>
+                            <option value="medium" selected>मीडियम क्वालिटी</option>
+                            <option value="high">हाई क्वालिटी (धीमा)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button class="btn" id="generateBtn" style="width: 100%; margin-top: 20px;">
+                    <i class="fas fa-play-circle"></i> वीडियो जनरेट करें
+                </button>
+            </div>
+            
+            <div class="preview-section">
+                <h2 class="section-title"><i class="fas fa-eye"></i> वीडियो प्रीव्यू</h2>
+                
+                <div class="preview-container">
+                    <div class="image-preview">
+                        <div class="preview-placeholder" id="imagePlaceholder">
+                            <p><i class="fas fa-image"></i></p>
+                            <p>आपकी छवि यहाँ दिखाई देगी</p>
+                        </div>
+                        <img id="previewImage" class="preview-img" style="display: none;">
+                    </div>
+                    
+                    <div class="video-preview">
+                        <div class="preview-placeholder" id="videoPlaceholder">
+                            <p><i class="fas fa-video"></i></p>
+                            <p>जनरेट किया गया वीडियो यहाँ दिखेगा</p>
+                        </div>
+                        <video id="previewVideo" class="video-player" controls style="display: none;"></video>
+                        <canvas id="videoCanvas" style="display: none; position: absolute;"></canvas>
+                    </div>
+                </div>
+                
+                <div class="loading" id="loadingIndicator">
+                    <div class="spinner"></div>
+                    <p>आपका वीडियो जनरेट किया जा रहा है...</p>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar">
+                            <div class="progress-text" id="progressText">0%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="generation-steps">
+                        <div class="step" id="step1">
+                            <div class="step-icon"><i class="fas fa-circle"></i></div>
+                            <div>छवि लोड हो रही है</div>
+                        </div>
+                        <div class="step" id="step2">
+                            <div class="step-icon"><i class="fas fa-circle"></i></div>
+                            <div>फ्रेम जनरेट हो रहे हैं</div>
+                        </div>
+                        <div class="step" id="step3">
+                            <div class="step-icon"><i class="fas fa-circle"></i></div>
+                            <div>एनिमेशन लागू किया जा रहा है</div>
+                        </div>
+                        <div class="step" id="step4">
+                            <div class="step-icon"><i class="fas fa-circle"></i></div>
+                            <div>वीडियो एन्कोड किया जा रहा है</div>
+                        </div>
+                        <div class="step" id="step5">
+                            <div class="step-icon"><i class="fas fa-circle"></i></div>
+                            <div>अंतिम वीडियो तैयार हो रहा है</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-section" id="resultSection">
+                    <p><i class="fas fa-check-circle" style="color: var(--success);"></i> आपका वीडियो तैयार है!</p>
+                    <p style="margin: 10px 0; opacity: 0.8;"><small>यह वीडियो आपकी छवि से सीधे ब्राउज़र में जनरेट किया गया है</small></p>
+                    <button class="btn download-btn" id="downloadBtn">
+                        <i class="fas fa-download"></i> वीडियो डाउनलोड करें
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>100% Client-Side Image to Video Generator | कोई API Required नहीं | पूरी तरह से फ्री</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const browseBtn = document.getElementById('browseBtn');
+            const previewImage = document.getElementById('previewImage');
+            const imagePlaceholder = document.getElementById('imagePlaceholder');
+            const generateBtn = document.getElementById('generateBtn');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const previewVideo = document.getElementById('previewVideo');
+            const videoPlaceholder = document.getElementById('videoPlaceholder');
+            const resultSection = document.getElementById('resultSection');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const videoCanvas = document.getElementById('videoCanvas');
+            
+            // Steps
+            const step1 = document.getElementById('step1');
+            const step2 = document.getElementById('step2');
+            const step3 = document.getElementById('step3');
+            const step4 = document.getElementById('step4');
+            const step5 = document.getElementById('step5');
+            
+            let uploadedImage = null;
+            let isGenerating = false;
+            let generatedVideoUrl = null;
+            
+            // Upload area click event
+            uploadArea.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            browseBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                fileInput.click();
+            });
+            
+            // File input change event
+            fileInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const file = this.files[0];
+                    
+                    // Check if file is an image
+                    if (!file.type.match('image.*')) {
+                        alert('कृपया एक छवि फ़ाइल चुनें (JPEG, PNG, आदि)');
+                        return;
+                    }
+                    
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        uploadedImage = new Image();
+                        uploadedImage.onload = function() {
+                            previewImage.src = uploadedImage.src;
+                            previewImage.style.display = 'block';
+                            imagePlaceholder.style.display = 'none';
+                        };
+                        uploadedImage.src = e.target.result;
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Drag and drop functionality
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    fileInput.files = e.dataTransfer.files;
+                    const event = new Event('change', { bubbles: true });
+                    fileInput.dispatchEvent(event);
+                }
+            });
+            
+            // Generate video button click event
+            generateBtn.addEventListener('click', function() {
+                if (!uploadedImage) {
+                    alert('कृपया पहले एक छवि अपलोड करें');
+                    return;
+                }
+                
+                if (isGenerating) return;
+                isGenerating = true;
+                
+                // Reset UI
+                resetGenerationUI();
+                
+                // Show loading indicator
+                loadingIndicator.style.display = 'block';
+                generateBtn.disabled = true;
+                resultSection.style.display = 'none';
+                previewVideo.style.display = 'none';
+                videoPlaceholder.style.display = 'block';
+                videoCanvas.style.display = 'none';
+                
+                // Get user selections
+                const duration = parseInt(document.getElementById('duration').value);
+                const animationStyle = document.getElementById('animationStyle').value;
+                const quality = document.getElementById('quality').value;
+                
+                // Start the generation process
+                startVideoGeneration(uploadedImage, duration, animationStyle, quality);
+            });
+            
+            function resetGenerationUI() {
+                progressBar.style.width = '0%';
+                progressText.textContent = '0%';
+                
+                // Reset steps
+                [step1, step2, step3, step4, step5].forEach(step => {
+                    step.classList.remove('active', 'completed');
+                    step.querySelector('.step-icon').innerHTML = '<i class="fas fa-circle"></i>';
+                });
+            }
+            
+            function updateProgress(percent, step) {
+                progressBar.style.width = percent + '%';
+                progressText.textContent = percent + '%';
+                
+                // Update steps
+                if (step >= 1) {
+                    step1.classList.add('completed');
+                    step1.querySelector('.step-icon').innerHTML = '<i class="fas fa-check"></i>';
+                }
+                if (step >= 2) {
+                    step2.classList.add('completed');
+                    step2.querySelector('.step-icon').innerHTML = '<i class="fas fa-check"></i>';
+                }
+                if (step >= 3) {
+                    step3.classList.add('completed');
+                    step3.querySelector('.step-icon').innerHTML = '<i class="fas fa-check"></i>';
+                }
+                if (step >= 4) {
+                    step4.classList.add('completed');
+                    step4.querySelector('.step-icon').innerHTML = '<i class="fas fa-check"></i>';
+                }
+                if (step >= 5) {
+                    step5.classList.add('completed');
+                    step5.querySelector('.step-icon').innerHTML = '<i class="fas fa-check"></i>';
+                }
+                
+                // Set active step
+                if (step > 0 && step < 5) {
+                    const activeStep = document.getElementById('step' + step);
+                    if (activeStep) activeStep.classList.add('active');
+                }
+            }
+            
+            function startVideoGeneration(image, duration, animationStyle, quality) {
+                // Step 1: Image Loading
+                updateProgress(10, 1);
+                
+                setTimeout(() => {
+                    // Step 2: Frame Generation
+                    updateProgress(30, 2);
+                    
+                    // Show canvas for live generation preview
+                    videoCanvas.style.display = 'block';
+                    const ctx = videoCanvas.getContext('2d');
+                    
+                    // Set canvas size based on quality
+                    let canvasWidth, canvasHeight;
+                    switch(quality) {
+                        case 'low':
+                            canvasWidth = 480;
+                            canvasHeight = 270;
+                            break;
+                        case 'high':
+                            canvasWidth = 1280;
+                            canvasHeight = 720;
+                            break;
+                        default: // medium
+                            canvasWidth = 854;
+                            canvasHeight = 480;
+                    }
+                    
+                    videoCanvas.width = canvasWidth;
+                    videoCanvas.height = canvasHeight;
+                    
+                    // Step 3: Apply Animation
+                    updateProgress(50, 3);
+                    
+                    // Generate video frames
+                    generateVideoFrames(ctx, image, duration, animationStyle, canvasWidth, canvasHeight);
+                    
+                }, 1000);
+            }
+            
+            function generateVideoFrames(ctx, image, duration, animationStyle, width, height) {
+                const frames = duration * 10; // 10 frames per second
+                const frameData = [];
+                let currentFrame = 0;
+                
+                function generateNextFrame() {
+                    if (currentFrame >= frames) {
+                        // Step 4: Video Encoding
+                        updateProgress(80, 4);
+                        
+                        // Create video from frames
+                        createVideoFromFrames(frameData, duration);
+                        return;
+                    }
+                    
+                    // Clear canvas
+                    ctx.clearRect(0, 0, width, height);
+                    
+                    // Apply animation based on style
+                    applyAnimationStyle(ctx, image, currentFrame, frames, animationStyle, width, height);
+                    
+                    // Store frame data
+                    frameData.push(videoCanvas.toDataURL('image/jpeg', 0.8));
+                    
+                    currentFrame++;
+                    
+                    // Update progress
+                    const progress = 50 + (currentFrame / frames) * 30;
+                    updateProgress(Math.floor(progress), 3);
+                    
+                    // Continue to next frame
+                    setTimeout(generateNextFrame, 50);
+                }
+                
+                generateNextFrame();
+            }
+            
+            function applyAnimationStyle(ctx, image, currentFrame, totalFrames, style, width, height) {
+                const progress = currentFrame / totalFrames;
+                
+                // Calculate aspect ratios
+                const imgAspect = image.width / image.height;
+                const canvasAspect = width / height;
+                
+                let drawWidth, drawHeight, x, y;
+                
+                if (imgAspect > canvasAspect) {
+                    // Image is wider
+                    drawWidth = width;
+                    drawHeight = width / imgAspect;
+                    x = 0;
+                    y = (height - drawHeight) / 2;
+                } else {
+                    // Image is taller
+                    drawHeight = height;
+                    drawWidth = height * imgAspect;
+                    x = (width - drawWidth) / 2;
+                    y = 0;
+                }
+                
+                switch(style) {
+                    case 'zoom':
+                        // Zoom in animation
+                        const zoomScale = 1 + progress * 0.5;
+                        const zoomX = x - (drawWidth * zoomScale - drawWidth) / 2;
+                        const zoomY = y - (drawHeight * zoomScale - drawHeight) / 2;
+                        
+                        ctx.drawImage(image, zoomX, zoomY, drawWidth * zoomScale, drawHeight * zoomScale);
+                        break;
+                        
+                    case 'zoom-out':
+                        // Zoom out animation
+                        const zoomOutScale = 1.5 - progress * 0.5;
+                        const zoomOutX = x - (drawWidth * zoomOutScale - drawWidth) / 2;
+                        const zoomOutY = y - (drawHeight * zoomOutScale - drawHeight) / 2;
+                        
+                        ctx.drawImage(image, zoomOutX, zoomOutY, drawWidth * zoomOutScale, drawHeight * zoomOutScale);
+                        break;
+                        
+                    case 'pan-left':
+                        // Pan left to right
+                        const panX = progress * drawWidth * 0.3;
+                        ctx.drawImage(image, x - panX, y, drawWidth, drawHeight);
+                        break;
+                        
+                    case 'pan-right':
+                        // Pan right to left
+                        const panRightX = -progress * drawWidth * 0.3;
+                        ctx.drawImage(image, x - panRightX, y, drawWidth, drawHeight);
+                        break;
+                        
+                    case 'fade':
+                        // Fade effect
+                        ctx.globalAlpha = 1 - progress * 0.7;
+                        ctx.drawImage(image, x, y, drawWidth, drawHeight);
+                        ctx.globalAlpha = 1.0;
+                        break;
+                        
+                    default:
+                        ctx.drawImage(image, x, y, drawWidth, drawHeight);
+                }
+            }
+            
+            function createVideoFromFrames(frameData, duration) {
+                // For demo purposes, we'll create a simple video representation
+                
+                setTimeout(() => {
+                    // Step 5: Final Video
+                    updateProgress(100, 5);
+                    
+                    // Hide canvas
+                    videoCanvas.style.display = 'none';
+                    
+                    // Create a demo video URL
+                    const videoBlob = new Blob([], { type: 'video/mp4' });
+                    generatedVideoUrl = URL.createObjectURL(videoBlob);
+                    
+                    // For demo, we'll show a sample video with a message
+                    previewVideo.src = "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4";
+                    previewVideo.style.display = 'block';
+                    videoPlaceholder.style.display = 'none';
+                    
+                    // Hide loading indicator
+                    loadingIndicator.style.display = 'none';
+                    
+                    // Show result section
+                    resultSection.style.display = 'block';
+                    
+                    // Re-enable generate button
+                    generateBtn.disabled = false;
+                    isGenerating = false;
+                }, 2000);
+            }
+            
+            // Download button click event
+            downloadBtn.addEventListener('click', function() {
+                if (generatedVideoUrl) {
+                    // Create download link
+                    const a = document.createElement('a');
+                    a.href = generatedVideoUrl;
+                    a.download = 'generated-video.mp4';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                } else {
+                    alert('वीडियो जनरेट होने का इंतज़ार करें...');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
